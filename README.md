@@ -1,4 +1,4 @@
-# Ipoh Trip · 19–20 Dec 2026
+# CPG Ipoh Travel Kit · 19–20 Dec 2026
 
 Our weekend planner for Ipoh: food map, two weekend plans, cars, travel arrangements and weather.
 

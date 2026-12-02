@@ -1,5 +1,5 @@
 // Offline support. Pages load fresh when online (so plan and weather updates show), cached copy when offline.
-const CACHE='ipoh-trip-v1';
+const CACHE='ipoh-trip-v2';
 const CORE=['./','index.html','data.js','manifest.webmanifest','img/civic.jpg','img/s70.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

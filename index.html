@@ -11,8 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ipoh Trip">
-<title>Ipoh Makan Map</title>
+<meta name="apple-mobile-web-app-title" content="CPG Ipoh Travel Kit">
+<meta name="application-name" content="CPG Ipoh Travel Kit">
+<title>CPG Ipoh Travel Kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -523,7 +524,7 @@ try{
  document.getElementById('installX').addEventListener('click',()=>{box.classList.remove('show');try{localStorage.setItem('installHintSeen','1')}catch(_){}});
  if(!standalone&&!seen){
   if(ios)show('<b>Add to your Home Screen</b>In Safari, tap the Share button (square with an arrow), then <b style="display:inline">Add to Home Screen</b>.');
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('<b>Install the Ipoh Trip app</b><button id="doInstall" style="margin-top:6px;background:var(--chili);color:#fff;font-size:15px;font-weight:600;padding:0 14px;border-radius:10px;min-height:40px">Install</button>');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('<b>Install CPG Ipoh Travel Kit</b><button id="doInstall" style="margin-top:6px;background:var(--chili);color:#fff;font-size:15px;font-weight:600;padding:0 14px;border-radius:10px;min-height:40px">Install</button>');
    document.getElementById('doInstall').addEventListener('click',async()=>{box.classList.remove('show');deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null})});
   if(!ios)setTimeout(()=>{if(!box.classList.contains('show'))show('<b>Add to your Home Screen</b>In Chrome, tap the ⋮ menu, then <b style="display:inline">Add to Home screen</b> or <b style="display:inline">Install app</b>.')},2500);
  }
