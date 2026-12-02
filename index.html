@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b2416">
+<meta name="description" content="Our Ipoh weekend: 19–20 December 2026. Food map, plans, cars and weather.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ipoh Trip">
+<title>Ipoh Makan Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly group-trip guide, practical first, warm like a kopitiam.
+   IDEA: a white-coffee shop's hand-drawn food map pinned by the till.
+   PICTURE: a labelled map of every spot around the villa, plus a labelled Old Town close-up.
+   COLOUR and TYPE: kopi brown band, limestone jade for sights, chilli red for food; Archivo 800 + Inter.
+   LAYOUT: title band, maps side by side (stacked on phone) with a legend, filter row, spot cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110d);--ink:light-dark(#1f1510,#f3ebe4);--mute:light-dark(#6d5d52,#b9a99c);
+--kopi:light-dark(#3b2416,#2a1a10);--kopiInk:#f7efe7;--jade:light-dark(#2f7d6d,#5fb3a1);
+--chili:light-dark(#d23f2a,#ff6a52);--paper:light-dark(#f6f1ec,#211912);--line:light-dark(#e4d9cf,#3a2d23);--card:light-dark(#ffffff,#1d1611);--zone:light-dark(rgba(210,63,42,.08),rgba(255,106,82,.10));--land:light-dark(#eee8df,#1b1510);--road:light-dark(#ffffff,#3a2d22);--case:light-dark(#d9cdc0,#120d09);--major:light-dark(#f4d9a6,#6b5232);--majorCase:light-dark(#d8b77c,#120d09);--river:light-dark(#a9d0de,#2c5a6a);--ring:light-dark(#8a6f5c,#c9b29f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--kopi);color:var(--kopiInk);padding-bottom:clamp(20px,3vw,36px);padding-top:calc(clamp(24px,4vw,56px) + env(safe-area-inset-top))}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header h1{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05}
+header p{margin:.6em 0 0;max-width:62ch;color:#e3d3c5}
+.maps{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.mapbox{background:var(--paper);border-radius:14px;padding:14px;color:var(--ink);display:flex;flex-direction:column}
+.mhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:0 4px 6px}
+.mapbox h2{font-size:17px;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;flex:1;min-height:420px;background:var(--land);border-radius:10px;overflow:hidden}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{font-size:14px;color:var(--mute);margin:8px 4px 0;min-height:1.6em}
+.cap b{color:var(--ink)}
+.attr{font-size:12px;color:var(--mute);margin:2px 4px 0}
+svg text{font-family:Inter,sans-serif}
+.lab{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus-visible circle.b{stroke:var(--ink);stroke-width:3}
+.pin.dim{opacity:.25}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:16px;padding-right:10px}
+button:focus-visible,select:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--chili);outline-offset:2px}
+label.day{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s}
+.card.sel{border-color:var(--chili);box-shadow:0 0 0 2px var(--chili) inset}
+.card.closed{opacity:.5}
+.top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--chili);color:#fff;font:800 15px Archivo,sans-serif;display:grid;place-items:center}
+.num.s{background:var(--jade)}
+.card h3{font-size:18px;font-weight:800;line-height:1.2}
+.zh{font-size:14px;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute)}
+.meta span{white-space:nowrap}
+.meta .star{color:var(--ink);font-weight:600}
+.eat{margin:0;font-size:15px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:light-dark(#fde8e4,#3d1e18);color:var(--chili);white-space:nowrap}
+.card a{margin-top:auto;font-weight:600;font-size:15px;color:var(--jade);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.card a:hover{text-decoration:underline}
+.pintro{margin:-6px 0 14px;color:var(--mute);max-width:70ch}.pblurb{margin:14px 0 16px;font-size:16px;max-width:75ch}.pblurb b{font-weight:600}
+.day li.home{background:light-dark(#f3ece6,#241b14);margin:0 -18px;padding-inline:18px}
+.day li ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}.day li ul li{display:list-item;border:0;padding:2px 0}
+.trip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.leg{margin:0 0 26px}.leg h3{font-size:20px;font-weight:800;margin:0 0 4px}.leg .sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.leg .sub a{color:var(--jade);font-weight:600}
+.car{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.car h4{margin:0;font:800 17px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.car .role{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:6px;background:var(--zone);color:var(--mute)}
+.car .seats{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.car ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.car li{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--paper)}
+.car p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.who{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
+.who th,.who td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line)}
+.who th{font-size:13px;color:var(--mute);font-weight:600}
+.who td:first-child{font-weight:600}
+.who tr:last-child td{border-bottom:0}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.cc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cc .art{background:#fff;aspect-ratio:1200/560;border-bottom:1.5px solid var(--line)}
+.cc .art img{display:block;width:100%;height:100%;object-fit:contain}
+.cc .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cc h4{margin:0;font:800 20px Archivo,sans-serif;line-height:1.15}
+.cc .drv{font-size:14px;color:var(--mute)}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:4px 0 0;font-size:14px}
+.spec div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.spec dt{color:var(--mute)}.spec dd{margin:0;font-weight:600;text-align:end;white-space:nowrap}
+.sprint{display:flex;align-items:baseline;gap:10px;background:var(--paper);border-radius:10px;padding:10px 12px}
+.sprint b{font:800 30px Archivo,sans-serif;line-height:1}.sprint span{font-size:13px;color:var(--mute)}
+.cc .pax{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.cc .pax li{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--paper)}
+.cc a.more{font-size:14px;font-weight:600;color:var(--jade);text-decoration:none;margin-top:auto}
+.race{margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px}
+.race h4{margin:0 0 10px;font:800 16px Archivo,sans-serif}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.lane .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.lane .bar i{display:block;height:100%;border-radius:7px}
+.lane b{text-align:end;white-space:nowrap}
+@media(max-width:420px){.spec{grid-template-columns:minmax(0,1fr)}}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 22px}
+.wxd{background:var(--card);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;align-items:center}
+.wxd svg{grid-row:span 3;width:56px;height:56px}
+.wxd h3{font-size:17px;font-weight:800;margin:0}
+.wxd .t{font:800 24px Archivo,sans-serif;line-height:1.1}.wxd .t span{font:500 15px Inter,sans-serif;color:var(--mute)}
+.wxd p{margin:0;font-size:14px;color:var(--mute)}
+.wxnote{grid-column:1/-1;background:light-dark(#eaf3f7,#14242b);color:light-dark(#24576b,#9fd0e2);border-radius:12px;padding:12px 14px;font-size:14px}
+@media(max-width:600px){.who thead{display:none}.who tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.who tr:last-child{border-bottom:0}
+.who td{display:flex;gap:10px;border:0;padding:3px 0}.who td:first-child{font-size:16px;padding-bottom:5px}
+.who td[data-l]:not(:first-child)::before{content:attr(data-l);flex:0 0 8.6em;white-space:nowrap;color:var(--mute);font-size:13px;padding-top:1px}}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;display:none;gap:12px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:0 auto;font-size:14px}
+.install.show{display:flex}.install b{display:block;font-size:15px;margin-bottom:2px}
+.install button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:22px;cursor:pointer}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.day{background:var(--card);border-radius:14px;padding:18px 18px 8px}
+.day h3{font-size:22px;font-weight:800;margin-bottom:2px}.day .sub{font-size:14px;color:var(--mute);margin:0 0 10px}
+.day ol{list-style:none;margin:0;padding:0}
+.day li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.day time{font:800 15px Archivo,sans-serif;white-space:nowrap;padding-top:1px}
+.day b{font-weight:600}.day li p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.day li.alt{opacity:.85}.day li.alt time{color:var(--mute);font-weight:500}
+.meal{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;vertical-align:2px;margin-left:6px}
+.m-bfast{background:light-dark(#fdf1c7,#3a3010);color:light-dark(#8a6100,#f3cf6a)}
+.m-brunch{background:light-dark(#ffe7d1,#3d2410);color:light-dark(#b4500f,#ffb27a)}
+.m-snack{background:light-dark(#fde2ee,#3a1627);color:light-dark(#b0185a,#ff8fbf)}
+.m-dinner{background:light-dark(#e2e8ff,#1b2342);color:light-dark(#2f4fc4,#9fb4ff)}
+.m-sight{background:light-dark(#e3f1ed,#17322c);color:var(--jade)}
+.m-other{background:var(--zone);color:var(--mute)}
+.when{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:light-dark(#e3f1ed,#17322c);color:var(--jade);white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:8px}
+.tip{background:var(--card);border-radius:14px;padding:16px}
+.tip h3{font-size:16px;margin-bottom:4px}.tip p{margin:0;font-size:15px}
+.band.alt{background:var(--paper)}.band.alt h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+footer{font-size:13px;color:var(--mute);padding-top:0}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:900px){.maps{grid-template-columns:minmax(0,1fr)}.fig{min-height:400px}}
+@media(max-width:600px){.fig{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Ipoh makan map</h1>
+  <p>Our trip on Saturday 19 – Sunday 20 December, from Rawang (leave 8:30am Saturday, check-in 3pm, check-out 10am Sunday): 12 spots from everyone's suggestions, rated and mapped from the villa in Pasir Pinji. All 12 are open on both days, and most of the food is a 5–7 minute drive away. Tap a pin or a card to find it on the map.</p>
+  <div class="maps">
+   <div class="mapbox">
+    <div class="mhead"><h2>Around the villa</h2><div class="legend"><span><i style="background:var(--chili)"></i>Eat</span><span><i style="background:var(--jade)"></i>See &amp; shop</span><span><i style="background:var(--kopi);outline:1.5px solid var(--mute)"></i>Villa</span></div></div>
+    <div class="fig"><svg id="svgAll" role="img" aria-label="Map of every spot around the villa"></svg></div>
+    <p class="cap" id="capAll">The shaded box is Old Town. Its six spots are shown in the close-up.</p><p class="attr">Map data © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap</a> contributors</p>
+   </div>
+   <div class="mapbox">
+    <div class="mhead"><h2>Old Town close-up</h2><div class="legend"><span>All walkable</span></div></div>
+    <div class="fig"><svg id="svgOld" role="img" aria-label="Close-up map of the six Old Town spots"></svg></div>
+    <p class="cap" id="capOld">These six are within about 10 minutes' walk of each other.</p><p class="attr">Map data © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap</a> contributors</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="travel">
+ <div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:14px">Getting there</h2>
+  <div class="leg">
+   <h3>1 · Get to Rawang</h3>
+   <p class="sub">Meet at Kota Emerald, Rawang. The exact address is in the group chat.</p>
+   <div class="trip">
+    <div class="car"><h4>Wei Xian <span class="role">Driving the gang</span></h4><p class="seats">Picks up 5</p><ul><li>Stephanie</li><li>Ash</li><li>Jon</li><li>Chloe</li><li>Joelle</li></ul></div>
+    <div class="car"><h4>Piong <span class="role">Grab</span></h4><p>Takes a Grab to Rawang.</p></div>
+    <div class="car"><h4>Bing Xian <span class="role">Self-drive</span></h4><p>Drives to Rawang and parks there for the weekend.</p></div>
+   </div>
+  </div>
+  <div class="leg">
+   <h3>2 · Rawang to Ipoh · leave 8:30am Saturday 19 Dec</h3>
+   <p class="sub">Two cars, about 2 hours plus traffic. We should reach Ipoh around 11–11:30am.</p>
+   <div class="cars">
+    <article class="cc">
+     <div class="art"><img src="img/civic.jpg" width="1200" height="560" alt="Blue Honda Civic RS"></div>
+     <div class="body">
+      <h4>Honda Civic 1.5 RS Turbo (FE)</h4>
+      <div class="drv">Driver: Wei Xian · Canyon River Blue · 4 people</div>
+      <ul class="pax"><li>Ash</li><li>Joelle</li><li>Chloe</li></ul>
+      <div class="sprint"><b>8.3s</b><span>0–100 km/h</span></div>
+      <dl class="spec">
+       <div><dt>Engine</dt><dd>1.5L VTEC Turbo</dd></div>
+       <div><dt>Power</dt><dd>180 hp</dd></div>
+       <div><dt>Torque</dt><dd>240 Nm</dd></div>
+       <div><dt>Gearbox</dt><dd>CVT</dd></div>
+       <div><dt>Drive</dt><dd>Front-wheel</dd></div>
+       <div><dt>Top speed</dt><dd>200 km/h</dd></div>
+       <div><dt>Boot</dt><dd>497 L</dd></div>
+       <div><dt>Length</dt><dd>4,678 mm</dd></div>
+      </dl>
+     </div>
+    </article>
+    <article class="cc">
+     <div class="art"><img src="img/s70.jpg" width="1200" height="560" alt="Quartz Black Proton S70"></div>
+     <div class="body">
+      <h4>Proton S70 1.5T Flagship X</h4>
+      <div class="drv">Driver: Jason · Quartz Black · 5 people</div>
+      <ul class="pax"><li>Piong</li><li>Jon</li><li>Stephanie</li><li>Bing Xian</li></ul>
+      <div class="sprint"><b>8.8s</b><span>0–100 km/h</span></div>
+      <dl class="spec">
+       <div><dt>Engine</dt><dd>1.5L MPSI Turbo</dd></div>
+       <div><dt>Power</dt><dd>160 hp</dd></div>
+       <div><dt>Torque</dt><dd>226 Nm</dd></div>
+       <div><dt>Gearbox</dt><dd>7-speed DCT</dd></div>
+       <div><dt>Drive</dt><dd>Front-wheel</dd></div>
+       <div><dt>Top speed</dt><dd>235 km/h</dd></div>
+       <div><dt>Boot</dt><dd>500 L</dd></div>
+       <div><dt>Length</dt><dd>4,602 mm</dd></div>
+      </dl>
+     </div>
+    </article>
+   </div>
+  </div>
+  <div class="leg">
+   <h3>3 · Ipoh to Rawang · Sunday 20 Dec</h3>
+   <p class="sub">Same cars and passengers as the drive up. We leave from Kellie’s Castle at about 3:30pm in Plan A (back in Rawang around 5:30–6pm) or 2:45pm in Plan B (back around 5–5:30pm).</p>
+   <div class="trip">
+    <div class="car"><h4>Wei Xian’s Civic <span class="role">Driver: Wei Xian</span></h4><p class="seats">4 people</p><ul><li>Ash</li><li>Joelle</li><li>Chloe</li></ul></div>
+    <div class="car"><h4>Jason’s S70 <span class="role">Driver: Jason</span></h4><p class="seats">5 people</p><ul><li>Piong</li><li>Jon</li><li>Stephanie</li><li>Bing Xian</li></ul></div>
+   </div>
+  </div>
+  <div class="leg" style="margin-bottom:0">
+   <h3>Find your name</h3>
+   <p class="sub">How each person gets to Rawang, and which car they ride in to Ipoh and back.</p>
+   <div class="scroll"><table class="who stack">
+    <thead><tr><th>Name</th><th>To Rawang</th><th>Rawang → Ipoh</th><th>Ipoh → Rawang</th></tr></thead>
+    <tbody>
+     <tr><td>Ash</td><td>Picked up by Wei Xian</td><td>Wei Xian’s car</td><td>Wei Xian’s car</td></tr>
+     <tr><td>Bing Xian</td><td>Self-drive, parks at Rawang</td><td>Jason’s car</td><td>Jason’s car</td></tr>
+     <tr><td>Chloe</td><td>Picked up by Wei Xian</td><td>Wei Xian’s car</td><td>Wei Xian’s car</td></tr>
+     <tr><td>Jason</td><td>At Rawang</td><td>Driving his car</td><td>Driving his car</td></tr>
+     <tr><td>Joelle</td><td>Picked up by Wei Xian</td><td>Wei Xian’s car</td><td>Wei Xian’s car</td></tr>
+     <tr><td>Jon</td><td>Picked up by Wei Xian</td><td>Jason’s car</td><td>Jason’s car</td></tr>
+     <tr><td>Piong</td><td>Grab</td><td>Jason’s car</td><td>Jason’s car</td></tr>
+     <tr><td>Stephanie</td><td>Picked up by Wei Xian</td><td>Jason’s car</td><td>Jason’s car</td></tr>
+     <tr><td>Wei Xian</td><td>Driving the gang</td><td>Driving his car</td><td>Driving his car</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Our weekend plan</h2>
+  <div class="wx">
+   <div class="wxd"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="20" cy="18" r="9" fill="#f4b740"/><path d="M14 36a10 10 0 0 1 2-19.8A13 13 0 0 1 41 21a8 8 0 0 1 1 15Z" fill="light-dark(#c9d3db,#5b6a75)"/><path d="M20 41l-3 7M29 41l-3 7M38 41l-3 7" stroke="#3d8fc4" stroke-width="3" stroke-linecap="round"/></svg><h3>Saturday, 19 December</h3><div class="t">23–31°C <span>humid</span></div><p>Showers likely · typical for December</p></div>
+   <div class="wxd"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="20" cy="18" r="9" fill="#f4b740"/><path d="M14 36a10 10 0 0 1 2-19.8A13 13 0 0 1 41 21a8 8 0 0 1 1 15Z" fill="light-dark(#c9d3db,#5b6a75)"/><path d="M20 41l-3 7M29 41l-3 7M38 41l-3 7" stroke="#3d8fc4" stroke-width="3" stroke-linecap="round"/></svg><h3>Sunday, 20 December</h3><div class="t">23–31°C <span>humid</span></div><p>Showers likely · typical for December</p></div>
+  </div>
+  <p class="pintro">Two ways to do the weekend. Pick one as a group: the cards and the link follow whichever plan is selected.</p>
+  <div class="seg" id="planSeg" role="group" aria-label="Choose a plan">
+   <button data-p="A" aria-pressed="true">Plan A · Caves first</button>
+   <button data-p="B" aria-pressed="false">Plan B · Old Town first</button>
+  </div>
+  <p class="pblurb" id="planBlurb"></p>
+  <div class="plan" id="plan"></div>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <div class="controls">
+   <div class="seg" id="seg" role="group" aria-label="Filter by meal">
+    <button data-f="all" aria-pressed="true">All 12</button>
+    <button data-f="Breakfast" aria-pressed="false">Breakfast</button>
+    <button data-f="Brunch/lunch" aria-pressed="false">Brunch/lunch</button>
+    <button data-f="Snack" aria-pressed="false">Snacks</button>
+    <button data-f="Dinner" aria-pressed="false">Dinner</button>
+    <button data-f="Sightseeing" aria-pressed="false">Sightseeing</button>
+   </div>
+  </div>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+
+<footer class="band"><div class="wrap">Ratings and opening hours are from Google Maps, checked 2 Dec 2026. Distances are straight-line from Jalan Pasir Pinji, because the villa's exact address is only shown after booking. Drive times are estimates. Check hours before you go, since they change. Map data © OpenStreetMap contributors.</div></footer>
+
+<div class="install" id="install" role="dialog" aria-label="Install this app"><div id="installMsg"></div><button id="installX" aria-label="Dismiss">×</button></div>
+<script src="data.js"></script>
+<script>
+{
+const P=[
+{name:'Woong Kee Beancurd',when:{A:'Sat 2:00pm',B:'Sat 1:15pm'},meal:'Snack',zh:'旺记祖傳豆腐花',lab:'Woong Kee',side:'r',cat:'eat',r:4.5,rc:'1,491',eat:'Silky tau fu fa with ginger syrup, and soy milk. Expect a queue.',km:'1.2',dr:'~5 min',hrs:'11:30am–5:30pm',closed:[3],lat:4.5911445,lng:101.0847559,pid:'ChIJebMUHNftyjERM7EkmLqWK6I',old:1},
+{name:"Kellie's Castle",when:{A:'Sun 2:15pm',B:'Sun 1:45pm'},meal:'Sightseeing',zh:'Batu Gajah',lab:"Kellie's Castle",cat:'see',r:4.4,rc:'15,930',eat:"A Scottish planter's unfinished mansion from the early 1900s: secret stairways, an underground tunnel, a spooky wine cellar, and a rooftop with 360° views. Good for photos.",km:'11.8',dr:'~20–25 min',hrs:'9:30am–10pm',closed:[],lat:4.4744585,lng:101.0877699,pid:'ChIJqXqBeF7vyjERuoLNbn1cvJM',far:1},
+{name:'Tasik Cermin 2',when:{A:'Sat 12:45pm',B:'Sun 12:15pm'},meal:'Sightseeing',zh:'Mirror Lake 2',lab:'Tasik Cermin 2',short:'Cermin 2',side:'r',nside:'l',dy:11,cat:'see',r:4.2,rc:'1,118',eat:'Boat ride through a low, dark cave to a hidden lake (about 20 min). RM25 locals / RM30 foreigners. Not for claustrophobes.',km:'4.4',dr:'~12–15 min',hrs:'9:30am–5:30pm',closed:[],lat:4.5583668,lng:101.117982,pid:'ChIJ150tSgDtyjERcEAV77wH2CI'},
+{name:'Aun Kheng Lim Salted Chicken',when:{A:'Sun 11:30am',B:'Sun 10:15am'},meal:'Snack',zh:'宴瓊林鹽焗鷄',lab:'Aun Kheng Lim',side:'l',cat:'eat',r:4.2,rc:'1,755',eat:'Salt-baked chicken in paper. Takeaway only, no seating. Vacuum packs to bring home.',km:'1.6',dr:'~6 min',hrs:'9am–6pm (Mon to 5pm)',closed:[],lat:4.5945726,lng:101.0833089,pid:'ChIJuaifW2PsyjERMwe7-EdodHE',old:1},
+{name:'Ipoh Stables Market',when:{A:'Sat 3:00pm',B:'Sat 2:00pm'},meal:'Sightseeing',zh:'Perak Turf Club',lab:'Stables Market',side:'r',cat:'see',r:4.1,rc:'281',eat:'Old racehorse stables turned artisan market: snacks, local products and crafts, with a café next door. Free parking.',km:'2.2',dr:'~8 min',hrs:'10am–10pm',closed:[],lat:4.5941534,lng:101.0997397,pid:'ChIJseR1UADtyjERK82uHvHghgE'},
+{name:'Kedai Biskut Sin Eng Heong',when:{A:'Sat 2:30pm',B:'Sat 12:45pm'},meal:'Snack',zh:'新永香饼家',lab:'Sin Eng Heong',side:'r',cat:'eat',r:4.1,rc:'1,677',eat:'Kaya puffs (about RM1.30 each, minimum 5) and pineapple puffs. Great to take home.',km:'1.6',dr:'~6 min',hrs:'9:30am–6pm',closed:[2],lat:4.5948623,lng:101.0848822,pid:'ChIJLeCVcGPsyjERy80Ci9t8pyE',old:1},
+{name:'Concubine Lane',when:{A:'Sat 8:15pm',B:'Sat 8:15pm'},meal:'Snack',zh:'二奶巷',lab:'Concubine Lane',side:'t',cat:'see',r:4.0,rc:'851',eat:'Historic lane with snacks, desserts, cafés, souvenirs and murals. Crowded and a bit pricey, but worth one stroll.',km:'1.9',dr:'~7 min',hrs:'Shops vary',closed:[],lat:4.5961318,lng:101.0786394,pid:'ChIJuypIN3zsyjERdwX05LYf0Qo',old:1},
+{name:'Ipoh Tuck Kee',when:{A:'Sun 1:00pm',B:'Sat dinner (pick 1)'},meal:{A:'Brunch/lunch',B:'Dinner'},zh:'德记',lab:'Tuck Kee',side:'r',cat:'eat',r:3.8,rc:'3,206',eat:'Yu kong hor (moonlight hor fun), wat tan hor, Hokkien fried noodles, baby octopus, steamed squid. About RM1–20 per person.',km:'1.5',dr:'~6 min',hrs:'1pm–10:50pm',closed:[],lat:4.5938981,lng:101.0845054,pid:'ChIJJzYLhWTsyjERqQDGbkLxhrc',old:1},
+{name:'MJ Kitchen',when:{A:'Sat dinner (pick 1)',B:'Sat dinner (pick 1)'},meal:'Dinner',zh:'明记海鲜饭店',lab:'MJ Kitchen',side:'r',cat:'eat',r:3.8,rc:'141',eat:'Big-portion tze char seafood: steamed fish, lala, honey pork ribs, claypot kangkung. Book ahead.',km:'4.0',dr:'~12–15 min',hrs:'4:30pm–10pm',closed:[5],lat:4.5735745,lng:101.0493973,pid:'ChIJo_45Z4zryjER-fW6ryjcR4U'},
+{name:'Restoran Taugeh Ayam Buntong',when:{A:'Sat dinner (pick 1)',B:'Sat dinner (pick 1)'},meal:'Dinner',zh:'Buntong',lab:'Taugeh Ayam Buntong',short:'Taugeh Ayam',side:'l',cat:'eat',r:3.8,rc:'728',eat:'Ipoh ayam taugeh: smooth poached chicken, crunchy bean sprouts, kuey teow soup, fish balls. Expect about a 30 min wait.',km:'2.6',dr:'~8–10 min',hrs:'4:30pm–9:30pm',closed:[1,2],lat:4.5933074,lng:101.0649054,pid:'ChIJNQJJPYTryjERWmKaPSgDosA'},
+{name:'Kin Loong Valley Chang Jiang White Coffee',when:{A:'Sat 11:15am',B:'Sun 10:45am'},meal:'Brunch/lunch',zh:'Sengat',lab:'Kin Loong Valley',short:'Kin Loong',side:'r',nside:'l',dy:-11,cat:'eat',r:3.6,rc:'2,293',eat:'White coffee, kaya-butter toast, steamed marble cake and kaw tea, surrounded by limestone cliffs. Also does nasi lemak, dry wantan mee and fried chicken. Expect weekend queues, so take a number as soon as you arrive.',km:'4.3',dr:'~12–15 min',hrs:'8am–6pm',closed:[],lat:4.5598666,lng:101.1177074,pid:'ChIJgYx97vDvyjERjJzxuubkmEc'},
+{name:'Foh San',when:{A:'Sun 10:15am',B:'Sat 11:15am'},meal:{A:'Breakfast',B:'Brunch/lunch'},zh:'富山茶楼',lab:'Foh San',side:'r',cat:'eat',r:3.4,rc:'3,081',eat:'Old-school dim sum: siew mai, har gow, laksa siew mai, Portuguese egg tarts, mooncakes.',km:'1.8',dr:'~7 min',hrs:'7am–2pm',closed:[2],lat:4.5968182,lng:101.085981,pid:'ChIJSQw2rWPsyjERuF8xFlcvB2w',old:1}
+];
+P.forEach((p,i)=>p.n=i+1);
+const HOME={lat:4.5805,lng:101.085};
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let filt='all',sel=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gurl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' Ipoh')+'&query_place_id='+p.pid;
+const mealOf=p=>typeof p.meal==='object'?p.meal[plan]:p.meal;
+const shown=p=>filt==='all'||mealOf(p)===filt;
+const isClosed=()=>false;
+const MC={'Breakfast':'m-bfast','Brunch/lunch':'m-brunch','Snack':'m-snack','Dinner':'m-dinner','Sightseeing':'m-sight','Drinks':'m-other'};
+const mealChip=m=>`<span class="meal ${MC[m]||'m-other'}">${esc(m)}</span>`;
+const dimC=p=>(!shown(p)||isClosed(p))?' dim':'';
+const col=p=>p.cat==='see'?'var(--jade)':'var(--chili)';
+
+function proj(b,W,H,pad){
+ const k=Math.min((W-2*pad)/(b.e-b.w),(H-2*pad)/(b.n-b.s));
+ const ox=(W-(b.e-b.w)*k)/2,oy=(H-(b.n-b.s)*k)/2;
+ return {k,xy:(la,lo)=>[ox+(lo-b.w)*k,oy+(b.n-la)*k]};
+}
+function label(x,y,t,side,r){
+ const g=r+6;
+ const [lx,ly,a]=side==='l'?[x-g,y+4.5,'end']:side==='b'?[x,y+r+16,'middle']:side==='t'?[x,y-r-8,'middle']:[x+g,y+4.5,'start'];
+ return `<text class="lab" x="${lx}" y="${ly}" text-anchor="${a}">${esc(t)}</text>`;
+}
+function pin(p,x,y,r,t,side){
+ const on=sel===p.n;
+ return `<g class="pin${dimC(p)}" data-n="${p.n}" tabindex="0" role="button" aria-label="${esc(p.n+'. '+p.name)}">
+ ${on?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="${col(p)}" stroke-width="3"/>`:''}
+ <circle class="b" cx="${x}" cy="${y}" r="${r}" fill="${col(p)}" stroke="var(--paper)" stroke-width="2"/>
+ <text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#fff">${p.n}</text>
+ ${t?label(x,y,t,side,r):''}</g>`;
+}
+function north(x,y){return `<g transform="translate(${x},${y})"><path d="M0 -12 L6 5 L0 1 L-6 5 Z" fill="var(--ink)"/><text y="19" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">N</text></g>`}
+function scale(x,y,px,t){return `<line x1="${x}" y1="${y}" x2="${x+px}" y2="${y}" stroke="var(--mute)" stroke-width="2"/><line x1="${x}" y1="${y-4}" x2="${x}" y2="${y+4}" stroke="var(--mute)" stroke-width="2"/><line x1="${x+px}" y1="${y-4}" x2="${x+px}" y2="${y+4}" stroke="var(--mute)" stroke-width="2"/><text x="${x}" y="${y-8}" font-size="12" fill="var(--mute)">${t}</text>`}
+
+
+const OSM=window.OSM||{BIG:{},SMALL:{}};
+const dec=(str,sc)=>{const a=str.split(' ').map(Number),o=[];let la=0,lo=0;for(let i=0;i<a.length;i+=2){la+=a[i];lo+=a[i+1];o.push([la/sc,lo/sc])}return o};
+const LINES={big:{},small:{}};
+for(const c in OSM.BIG)LINES.big[c]=OSM.BIG[c].map(x=>dec(x,1e4));
+for(const c in OSM.SMALL)LINES.small[c]=OSM.SMALL[c].map(x=>dec(x,1e5));
+function pathD(lines,xy){return (lines||[]).map(l=>l.map((p,i)=>{const[x,y]=xy(p[0],p[1]);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')).join('')}
+function layer(lines,xy,stroke,w,cas,cw){const d=pathD(lines,xy);if(!d)return '';return (cas?`<path d="${d}" fill="none" stroke="${cas}" stroke-width="${cw}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`}
+function riverLabel(lines,xy,W,H,near){let best=null,bd=1e9;for(const l of (lines||[]))for(let i=1;i<l.length-1;i++){const[x,y]=xy(l[i][0],l[i][1]);if(x<40||x>W-40||y<40||y>H-40)continue;const d=Math.hypot(x-near[0],y-near[1]);if(d<bd){bd=d;const[x0,y0]=xy(l[i-1][0],l[i-1][1]),[x1,y1]=xy(l[i+1][0],l[i+1][1]);let a=Math.atan2(y1-y0,x1-x0)*180/Math.PI;if(a>90)a-=180;if(a<-90)a+=180;best=[x,y,a]}}
+ if(!best)return '';const[x,y,a]=best;return `<text x="${x}" y="${y}" transform="rotate(${a.toFixed(0)} ${x} ${y})" dy="-6" text-anchor="middle" font-size="12" font-style="italic" fill="var(--river)" style="paint-order:stroke;stroke:var(--land);stroke-width:3px;filter:brightness(.7)">Kinta River</text>`}
+function rings(vx,vy,km,W,H,narrow){let g='';[2,4].forEach(r=>{const R=r*km;g+=`<circle cx="${vx}" cy="${vy}" r="${R}" fill="none" stroke="var(--ring)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>`;
+ for(const deg of (narrow&&r===2?[125,0]:[0,-25,25,180,155,-155])){const t=deg*Math.PI/180,x=vx+R*Math.cos(t),y=vy+R*Math.sin(t);if(x>24&&x<W-40&&y>50&&y<H-40){g+=`<text class="lab" x="${x+4}" y="${y+4}" style="fill:var(--ring);font-size:12px">${r} km</text>`;break}}});return g}
+
+function drawAll(){
+ const s=document.getElementById('svgAll'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const narrow=W<520;
+ const b={n:4.6015,s:4.5525,w:101.036,e:101.136},{k,xy}=proj(b,W,H-34,24);
+ let g='';
+ const [vx0,vy0]=xy(HOME.lat,HOME.lng);
+ g+=layer(LINES.big.r,xy,'var(--river)',narrow?2.5:3.5);
+ g+=layer(LINES.big.s,xy,'var(--road)',narrow?1.2:1.8,'var(--case)',narrow?2.4:3.2);
+ g+=layer(LINES.big.p,xy,'var(--road)',narrow?1.8:2.6,'var(--case)',narrow?3.2:4.4);
+ g+=layer(LINES.big.m,xy,'var(--major)',narrow?2.4:3.4,'var(--majorCase)',narrow?3.8:5);
+ g+=riverLabel(LINES.big.r,xy,W,H-34,[vx0-70,vy0-40]);
+ g+=rings(vx0,vy0,k/111,W,H-34,narrow);
+ // Old Town zone
+ const old=P.filter(p=>p.old);
+ const pts=old.map(p=>xy(p.lat,p.lng));
+ const bp=narrow?9:14,x0=Math.min(...pts.map(q=>q[0]))-bp,x1=Math.max(...pts.map(q=>q[0]))+bp,y0=Math.min(...pts.map(q=>q[1]))-bp,y1=Math.max(...pts.map(q=>q[1]))+bp;
+ const anyOld=old.some(p=>shown(p)&&!isClosed(p));
+ g+=`<g class="pin${anyOld?'':' dim'}" data-zone="old" tabindex="0" role="button" aria-label="Old Town, six spots, open close-up">
+  <rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="12" fill="var(--zone)" stroke="var(--mute)" stroke-dasharray="4 4"/>
+  ${old.map(p=>{const[x,y]=xy(p.lat,p.lng);return `<circle cx="${x}" cy="${y}" r="4" fill="${col(p)}" opacity="${dimC(p)?.3:1}"/>`}).join('')}
+  <text class="lab" x="${(x0+x1)/2}" y="${y0-8}" text-anchor="middle">Old Town · 6 spots${narrow?'':' (see close-up)'}</text></g>`;
+ // limestone hills behind Sengat
+ const [hx0,hy0]=xy(4.5575,101.110);
+ [[-30,0,16],[-8,4,22],[16,2,14]].forEach(([dx,dy,sz])=>{const x=hx0+dx,y=hy0+dy+14;g+=`<path d="M${x-sz} ${y} Q${x-sz*.6} ${y-sz*1.4} ${x} ${y-sz*1.6} Q${x+sz*.6} ${y-sz*1.4} ${x+sz} ${y} Z" fill="var(--jade)" opacity=".22"/>`});
+ // villa
+ const [vx,vy]=xy(HOME.lat,HOME.lng);
+ g+=`<circle cx="${vx}" cy="${vy}" r="15" fill="var(--kopi)" stroke="var(--paper)" stroke-width="2"/><path d="M${vx-7} ${vy+1} L${vx} ${vy-7} L${vx+7} ${vy+1} M${vx-5} ${vy} V${vy+6} H${vx+5} V${vy}" fill="none" stroke="#f7efe7" stroke-width="2" stroke-linejoin="round"/>
+ ${narrow?`<text class="lab" x="${vx+21}" y="${vy+4.5}">Our villa</text>`:`<text class="lab" x="${vx}" y="${vy+32}" text-anchor="middle">Our villa</text>`}`;
+ // standalone pins
+ const r=narrow?10:12;
+ P.filter(p=>!p.old&&!p.far).forEach(p=>{const[x,y]=xy(p.lat,p.lng);g+=pin(p,x,y+(p.dy||0)*(narrow?.8:1),r,narrow&&p.short?p.short:p.lab,narrow&&p.nside?p.nside:p.side)});
+ // Kellie's Castle off-map marker
+ const kc=P.find(p=>p.far),[kx]=xy(kc.lat,kc.lng),ky=H-20;
+ g+=`<g class="pin${dimC(kc)}" data-n="${kc.n}" tabindex="0" role="button" aria-label="${esc(kc.n+'. '+kc.name+', off map to the south')}">
+  <line x1="${kx}" y1="${ky-40}" x2="${kx}" y2="${ky-18}" stroke="var(--jade)" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M${kx-6} ${ky-20} L${kx} ${ky-12} L${kx+6} ${ky-20}" fill="none" stroke="var(--jade)" stroke-width="2"/>
+  ${sel===kc.n?`<circle cx="${kx}" cy="${ky}" r="${r+6}" fill="none" stroke="var(--jade)" stroke-width="3"/>`:''}
+  <circle class="b" cx="${kx}" cy="${ky}" r="${r}" fill="var(--jade)" stroke="var(--paper)" stroke-width="2"/>
+  <text x="${kx}" y="${ky+4.5}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#fff">${kc.n}</text>
+  <text class="lab" x="${kx+r+6}" y="${ky+4.5}">${narrow?"Kellie's ↓ 12 km":"Kellie's Castle · 12 km south, off map"}</text></g>`;
+ g+=north(W-26,30);
+ g+=scale(18,30,k/111,'1 km');
+ s.innerHTML=g;bind(s);
+}
+function drawOld(){
+ const s=document.getElementById('svgOld'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const b={n:4.5982,s:4.5898,w:101.0762,e:101.0912},{k,xy}=proj(b,W,H-30,22);
+ let g='';
+ g+=layer(LINES.small.r,xy,'var(--river)',W<520?6:9);
+ g+=layer(LINES.small.l,xy,'var(--road)',W<520?2.5:3.5,'var(--case)',W<520?4:5.5);
+ g+=layer(LINES.small.s,xy,'var(--road)',W<520?3.5:5,'var(--case)',W<520?5:7);
+ g+=layer(LINES.small.p,xy,'var(--major)',W<520?4:6,'var(--majorCase)',W<520?5.5:8);
+ g+=riverLabel(LINES.small.r,xy,W,H-30,[xy(4.5935,101.0805)[0],xy(4.5935,101.0805)[1]]);
+ P.filter(p=>p.old).forEach(p=>{const[x,y]=xy(p.lat,p.lng);g+=pin(p,x,y,W<520?11:13,p.lab,p.side)});
+ g+=north(W-24,28);
+ g+=scale(18,H-16,k*0.0045,'500 m');
+ g+=`<text x="${W-14}" y="${H-12}" text-anchor="end" font-size="12" fill="var(--mute)">Villa ~1.5 km south ↓</text>`;
+ s.innerHTML=g;bind(s);
+}
+function bind(s){
+ s.querySelectorAll('.pin').forEach(el=>{
+  const act=()=>{if(el.dataset.zone){document.getElementById('svgOld').scrollIntoView({behavior:'smooth',block:'center'});return}pick(+el.dataset.n,true)};
+  el.addEventListener('click',act);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
+ });
+}
+function caption(){
+ const p=P.find(x=>x.n===sel);
+ const t=p?`<b>${p.n}. ${esc(p.name)}</b> · ★ ${p.r.toFixed(1)} · ${esc(p.km)} km from the villa`:'';
+ document.getElementById('capAll').innerHTML=p&&!p.old?t:'The shaded box is Old Town. Its six spots are shown in the close-up.';
+ document.getElementById('capOld').innerHTML=p&&p.old?t:"These six are within about 10 minutes' walk of each other.";
+}
+function pick(n,fromMap){
+ sel=sel===n&&!fromMap?null:n;render();
+ if(fromMap){const c=document.querySelector(`.card[data-n="${n}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+
+const DIN=['Taugeh Ayam Buntong: chicken and bean sprouts. It’s busy at dinner time, so expect about a 30-minute wait, or send someone ahead to get in the queue.','Ipoh Tuck Kee: yu kong hor, baby octopus, steamed squid. Open until 10:50pm.','MJ Kitchen: big seafood spread. Book a table for 11 on +60 16-546 4903.'];
+const DIN_A=DIN.filter(x=>!x.startsWith('Ipoh Tuck Kee'));
+const PLANS={
+A:{blurb:'<b>Caves first.</b> Brunch at Kin Loong and the Tasik Cermin 2 cave boat on the way into Ipoh, then snacks and Stables Market before check-in. On Sunday: dim sum, salted chicken, then Tuck Kee for lunch and Kellie’s Castle on the way out. You’re back in Rawang by about 5:30–6pm.',
+ days:[{d:'Saturday, 19 Dec',sub:'Limestone hills on the way in, snacks, then a night stroll',items:[
+  ['8:30am','Leave Rawang','','Wei Xian’s and Jason’s cars. About 168 km up the North–South Expressway: roughly 2 hours, plus buffer for weekend traffic. Kin Loong is in Sengat, on the south side of Ipoh, so we stop there before going into town.','home'],
+  ['11:15am','Kin Loong Valley','Brunch/lunch','White coffee, kaya toast, nasi lemak and wantan mee. Take a queue number as soon as you arrive.'],
+  ['12:45pm','Tasik Cermin 2','Sightseeing','Next to Kin Loong. The cave boat to the hidden lake takes about 20 minutes. Helmets, life jackets and lockers are provided.'],
+  ['2:00pm','Woong Kee Beancurd','Snack','About a 15-minute drive into town. Weekend queues are long, and it closes at 5:30pm.'],
+  ['2:30pm','Sin Eng Heong','Snack','Kaya puffs (minimum 5). Get extra for tonight. Closes at 6pm.'],
+  ['3:00pm','Ipoh Stables Market','Sightseeing','Artisan stalls in the old racecourse stables, with a café next door. About 8 minutes from the villa.'],
+  ['4:00pm','Check in at the villa','','Check-in opens at 3pm. Rest and freshen up before dinner.','home'],
+  ['6:30pm','Dinner: pick one','Dinner',DIN_A],
+  ['8:15pm','Concubine Lane','Snack','An evening stroll through the old lane with snacks along the way. Shop hours vary, so some may be closed.'],
+  ['9:30pm','Drinks at the villa','Drinks','Kaya puffs from Sin Eng Heong to go with the drinks.','home']]},
+ {d:'Sunday, 20 Dec',sub:'Dim sum, salted chicken, Tuck Kee for lunch, a castle, then home',items:[
+  ['10:00am','Check out of the villa','','','home'],
+  ['10:15am','Foh San','Breakfast','Dim sum, about 7 minutes from the villa. Order lightly, since Tuck Kee is at 1pm.'],
+  ['11:30am','Aun Kheng Lim Salted Chicken','Snack','A few minutes from Foh San. Takeaway only. Buy chickens and vacuum packs to take home.'],
+  ['12:00pm','Free time in Old Town','','Walk Concubine Lane again in daylight, when the shops are open, or pick up last snacks to take home.'],
+  ['1:00pm','Ipoh Tuck Kee','Brunch/lunch','Lunch as soon as it opens: yu kong hor, wat tan hor, baby octopus, steamed squid.'],
+  ['2:15pm','Kellie’s Castle','Sightseeing','About 25 minutes south, so it’s on the way home. Allow about an hour, and go up to the rooftop for the view.'],
+  ['3:30pm','Head home to Rawang','','About 2 hours from Kellie’s Castle, plus traffic, so back by about 5:30–6pm.','home']]}]},
+B:{blurb:'<b>Old Town first.</b> Dim sum, snacks and Stables Market on Saturday, then a night stroll on Concubine Lane. On Sunday, pick up salted chicken, then the caves and the castle on the way home. You’re back in Rawang by about 5–5:30pm.',
+ days:[{d:'Saturday, 19 Dec',sub:'Dim sum, Old Town snacks, a market, then a night out',items:[
+  ['8:30am','Leave Rawang','','Wei Xian’s and Jason’s cars. About 168 km up the North–South Expressway: roughly 2 hours, plus buffer for weekend traffic.','home'],
+  ['11:15am','Foh San','Brunch/lunch','Dim sum brunch when you arrive. Closes at 2pm, so there’s time even if traffic is slow.'],
+  ['12:45pm','Sin Eng Heong','Snack','Kaya puffs (minimum 5) and pineapple puffs. Get extra for tonight.'],
+  ['1:15pm','Woong Kee Beancurd','Snack','Beancurd for dessert. Expect a weekend queue.'],
+  ['2:00pm','Ipoh Stables Market','Sightseeing','Take your time with the stalls and stop at the café next door. About 8 minutes from the villa.'],
+  ['3:00pm','Check in at the villa','','Rest and freshen up before dinner.','home'],
+  ['6:30pm','Dinner: pick one','Dinner',DIN],
+  ['8:15pm','Concubine Lane','Snack','An evening stroll through the old lane. Shop hours vary, so some may be closed.'],
+  ['9:30pm','Drinks at the villa','Drinks','Kaya puffs from Sin Eng Heong to go with the drinks.','home']]},
+ {d:'Sunday, 20 Dec',sub:'Salted chicken, brunch among the limestone hills, explore, then home',items:[
+  ['10:00am','Check out of the villa','','','home'],
+  ['10:15am','Aun Kheng Lim Salted Chicken','Snack','Opens at 9am. Takeaway only. Buy chickens and vacuum packs to take home.'],
+  ['10:45am','Kin Loong Valley','Brunch/lunch','White coffee, kaya toast, nasi lemak and wantan mee. About 15 minutes away. Take a queue number as soon as you arrive.'],
+  ['12:15pm','Tasik Cermin 2','Sightseeing','A few steps from Kin Loong. The cave boat takes about 20 minutes.'],
+  ['1:45pm','Kellie’s Castle','Sightseeing','About 20 minutes south, so it’s on the way home. Allow about an hour.'],
+  ['2:45pm','Head home to Rawang','','About 2 hours from Kellie’s Castle, plus traffic, so back by about 5–5:30pm.','home']]}]}
+};
+let plan=(location.hash==='#plan-b')?'B':'A';
+function renderPlan(){
+ document.getElementById('planBlurb').innerHTML=PLANS[plan].blurb;
+ document.getElementById('plan').innerHTML=PLANS[plan].days.map(d=>`<div class="day"><h3>${d.d}</h3><p class="sub">${esc(d.sub)}</p><ol>${d.items.map(([t,ti,m,ds,cls])=>`<li class="${cls||''}"><time>${t}</time><div><b>${esc(ti)}</b>${m?mealChip(m):''}${Array.isArray(ds)?`<ul>${ds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:(ds?`<p>${esc(ds)}</p>`:'')}</div></li>`).join('')}</ol></div>`).join('');
+ document.querySelectorAll('#planSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plan));
+}
+document.getElementById('planSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;plan=b.dataset.p;try{history.replaceState(null,'','#plan-'+plan.toLowerCase())}catch(_){location.hash='plan-'+plan.toLowerCase()}renderPlan();render()});
+window.addEventListener('hashchange',()=>{const p=location.hash==='#plan-b'?'B':location.hash==='#plan-a'?'A':plan;if(p!==plan){plan=p;renderPlan();render()}});
+
+function render(){
+ const L=document.getElementById('list');
+ const items=P.filter(shown);
+ L.innerHTML=items.length?items.map(p=>{
+  const cl=isClosed(p);
+  return `<article class="card${sel===p.n?' sel':''}${cl?' closed':''}" data-n="${p.n}" tabindex="0">
+   <div class="top"><div class="num${p.cat==='see'?' s':''}">${p.n}</div><div><h3>${esc(p.name)}</h3><div class="zh">${esc(p.zh)}${p.old?' · Old Town':''}</div></div></div>
+   <div class="meta"><span class="star">★ ${p.r.toFixed(1)}</span><span>${esc(p.rc)} reviews</span><span>${esc(p.km)} km · ${esc(p.dr)}</span></div>
+   <p class="eat">${esc(p.eat)}</p>
+   <div class="meta">${mealChip(mealOf(p))}<span class="when">Plan ${plan} · ${esc(p.when[plan])}</span><span>${esc(p.hrs)}</span></div>
+   <a href="${gurl(p)}" target="_blank" rel="noopener">Open in Google Maps ↗</a></article>`}).join(''):'<p class="empty">Nothing matches that filter.</p>';
+ L.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('click',e=>{if(e.target.closest('a'))return;pick(+c.dataset.n,false)});
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('a'))pick(+c.dataset.n,false)});
+ });
+ drawAll();drawOld();caption();
+}
+document.getElementById('seg').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;
+ document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();
+});
+const roA=new ResizeObserver(drawAll);roA.observe(document.getElementById('svgAll'));
+const roO=new ResizeObserver(drawOld);roO.observe(document.getElementById('svgOld'));
+
+document.querySelectorAll('table.who').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')});
+
+
+try{
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(ua.includes('Mac')&&'ontouchend' in document);
+ let seen=false;try{seen=localStorage.getItem('installHintSeen')==='1'}catch(_){}
+ const box=document.getElementById('install'),msg=document.getElementById('installMsg');
+ let deferred=null;
+ const show=html=>{msg.innerHTML=html;box.classList.add('show')};
+ document.getElementById('installX').addEventListener('click',()=>{box.classList.remove('show');try{localStorage.setItem('installHintSeen','1')}catch(_){}});
+ if(!standalone&&!seen){
+  if(ios)show('<b>Add to your Home Screen</b>In Safari, tap the Share button (square with an arrow), then <b style="display:inline">Add to Home Screen</b>.');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('<b>Install the Ipoh Trip app</b><button id="doInstall" style="margin-top:6px;background:var(--chili);color:#fff;font-size:15px;font-weight:600;padding:0 14px;border-radius:10px;min-height:40px">Install</button>');
+   document.getElementById('doInstall').addEventListener('click',async()=>{box.classList.remove('show');deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null})});
+  if(!ios)setTimeout(()=>{if(!box.classList.contains('show'))show('<b>Add to your Home Screen</b>In Chrome, tap the ⋮ menu, then <b style="display:inline">Add to Home screen</b> or <b style="display:inline">Install app</b>.')},2500);
+ }
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}catch(_){}
+renderPlan();render();
+}
+</script>
+</body>
+</html>
