@@ -133,6 +133,8 @@ label.day{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mut
 .day li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .day time{font:800 15px Archivo,sans-serif;white-space:nowrap;padding-top:1px}
 .day b{font-weight:600}.day li p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.day li p.wait{margin-top:6px;color:var(--ink);font-size:13.5px}
+.day li p.wait span{display:inline-block;margin-right:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:light-dark(#fff1d6,#3a2c12);color:light-dark(#8a5300,#f3c56a);white-space:nowrap}
 .day li.alt{opacity:.85}.day li.alt time{color:var(--mute);font-weight:500}
 .meal{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;vertical-align:2px;margin-left:6px}
 .m-bfast{background:light-dark(#fdf1c7,#3a3010);color:light-dark(#8a6100,#f3cf6a)}
@@ -272,6 +274,7 @@ footer{font-size:13px;color:var(--mute);padding-top:0}
    <button data-p="B" aria-pressed="false">Plan B · Old Town first</button>
   </div>
   <p class="pblurb" id="planBlurb"></p>
+  <p class="pintro" style="margin:-6px 0 16px">Wait times are estimates for a busy weekend: it’s the school holidays, and Saturday is the last day of the Ipoh Festival in Old Town. Most are based on 2026 reviews, so treat them as rough guides.</p>
   <div class="plan" id="plan"></div>
  </div>
 </section>
@@ -437,8 +440,9 @@ function pick(n,fromMap){
  if(fromMap){const c=document.querySelector(`.card[data-n="${n}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'})}
 }
 
-const DIN=['Taugeh Ayam Buntong: chicken and bean sprouts. It’s busy at dinner time, so expect about a 30-minute wait, or send someone ahead to get in the queue.','Ipoh Tuck Kee: yu kong hor, baby octopus, steamed squid. Open until 10:50pm.','MJ Kitchen: big seafood spread. Book a table for 11 on +60 16-546 4903.'];
+const DIN=['Taugeh Ayam Buntong: chicken and bean sprouts. Expect a 30–60 min wait at 6:30pm on a holiday Saturday, so send someone ahead by 5:30 to hold tables.','Ipoh Tuck Kee: yu kong hor, baby octopus, steamed squid. Expect a 20–45 min wait at dinner time, so arrive by 6pm.','MJ Kitchen: big seafood spread. Little or no wait if you book a table for 11 on +60 16-546 4903. Without a booking, expect 45–90 min or being turned away.'];
 const DIN_A=DIN.filter(x=>!x.startsWith('Ipoh Tuck Kee'));
+const WAIT={"A": {"Kin Loong Valley": ["60–120 min", "Send one person ahead around 10–10:30am to take a queue number, and ask for two tables."], "Tasik Cermin 2": ["20–60 min (2 boats for 11)", "Boats stop if the water is too high or low in the rainy season, so phone that morning. Tasik Cermin 1, reached on foot, is the backup."], "Woong Kee Beancurd": ["15–40 min", "One person queues and buys for everyone."], "Sin Eng Heong": ["10–30 min", "It’s near Woong Kee, so split up and queue at both at once."], "Ipoh Stables Market": ["No queue", "Parking may take 10–15 min."], "Concubine Lane": ["10–20 min at busy stalls", "It’s the Ipoh Festival’s last night, so parking will be hard. Take Grab from the villa."], "Foh San": ["20–45 min", "Send two people ahead by 9:15 to get tables. Closes at 2pm."], "Aun Kheng Lim Salted Chicken": ["5–20 min", "Buy early, because it can sell out."], "Ipoh Tuck Kee": ["0–20 min", "Be at the door by 12:45 to get a big table."], "Kellie’s Castle": ["Little or no queue", "About 30 minutes to walk round."]}, "B": {"Foh San": ["30–60 min", "The busiest slot of the trip, and some dishes may run out. Going at 8:30–9am is much easier."], "Sin Eng Heong": ["10–30 min", "Queue at the same time as Woong Kee, which is nearby."], "Woong Kee Beancurd": ["20–45 min", "Early afternoon is its peak. One person queues for everyone."], "Ipoh Stables Market": ["No queue", "Walk straight in."], "Concubine Lane": ["10–20 min at busy stalls", "It’s the Ipoh Festival’s last night, so parking will be hard. Take Grab from the villa."], "Aun Kheng Lim Salted Chicken": ["0–15 min", "A morning visit means it won’t have sold out."], "Kin Loong Valley": ["45–90 min", "Take a queue number on arrival, then do Tasik Cermin 2 while you wait."], "Tasik Cermin 2": ["20–60 min (2 boats for 11)", "Boats stop if the water is too high or low in the rainy season, so phone that morning. Tasik Cermin 1, reached on foot, is the backup."], "Kellie’s Castle": ["Little or no queue", "About 30 minutes to walk round."]}};
 const PLANS={
 A:{blurb:'<b>Caves first.</b> Brunch at Kin Loong and the Tasik Cermin 2 cave boat on the way into Ipoh, then snacks and Stables Market before check-in. On Sunday: dim sum, salted chicken, then Tuck Kee for lunch and Kellie’s Castle on the way out. You’re back in Rawang by about 5:30–6pm.',
  days:[{d:'Saturday, 19 Dec',sub:'Limestone hills on the way in, snacks, then a night stroll',items:[
@@ -482,7 +486,7 @@ B:{blurb:'<b>Old Town first.</b> Dim sum, snacks and Stables Market on Saturday,
 let plan=(location.hash==='#plan-b')?'B':'A';
 function renderPlan(){
  document.getElementById('planBlurb').innerHTML=PLANS[plan].blurb;
- document.getElementById('plan').innerHTML=PLANS[plan].days.map(d=>`<div class="day"><h3>${d.d}</h3><p class="sub">${esc(d.sub)}</p><ol>${d.items.map(([t,ti,m,ds,cls])=>`<li class="${cls||''}"><time>${t}</time><div><b>${esc(ti)}</b>${m?mealChip(m):''}${Array.isArray(ds)?`<ul>${ds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:(ds?`<p>${esc(ds)}</p>`:'')}</div></li>`).join('')}</ol></div>`).join('');
+ document.getElementById('plan').innerHTML=PLANS[plan].days.map(d=>`<div class="day"><h3>${d.d}</h3><p class="sub">${esc(d.sub)}</p><ol>${d.items.map(([t,ti,m,ds,cls])=>{const w=(WAIT[plan]||{})[ti];return `<li class="${cls||''}"><time>${t}</time><div><b>${esc(ti)}</b>${m?mealChip(m):''}${Array.isArray(ds)?`<ul>${ds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:(ds?`<p>${esc(ds)}</p>`:'')}${w?`<p class="wait"><span>${/^(No|Little)/.test(w[0])?esc(w[0]):'Wait '+esc(w[0])}</span>${esc(w[1])}</p>`:''}</div></li>`}).join('')}</ol></div>`).join('');
  document.querySelectorAll('#planSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plan));
 }
 document.getElementById('planSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;plan=b.dataset.p;try{history.replaceState(null,'','#plan-'+plan.toLowerCase())}catch(_){location.hash='plan-'+plan.toLowerCase()}renderPlan();render()});
