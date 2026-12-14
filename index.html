@@ -242,7 +242,7 @@ footer{font-size:13px;color:var(--mute);padding-top:0}
   </div>
   <div class="leg">
    <h3>At the villa · who sleeps where</h3>
-   <p class="sub">Check in from 3pm Saturday, check out by 10am Sunday. Guys and girls are in separate rooms.</p>
+   <p class="sub">Check in from 3pm Saturday, check out by 10am Sunday.</p>
    <div class="trip">
     <div class="car"><h4>Bedroom 1 <span class="role">Girls</span></h4><p class="seats">2 queen beds + 1 single</p><ul><li>Ash</li><li>Stephanie</li><li>Joelle</li><li>Chloe</li></ul></div>
     <div class="car"><h4>Bedroom 2 <span class="role">Guys</span></h4><p class="seats">2 queen beds</p><ul><li>Jason</li><li>Bing Xian</li></ul></div>
@@ -543,7 +543,17 @@ try{
    document.getElementById('doInstall').addEventListener('click',async()=>{box.classList.remove('show');deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null})});
   if(!ios)setTimeout(()=>{if(!box.classList.contains('show'))show('<b>Add to your Home Screen</b>In Chrome, tap the ⋮ menu, then <b style="display:inline">Add to Home screen</b> or <b style="display:inline">Install app</b>.')},2500);
  }
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // Offline copy + auto-update: when the app is reopened, check for a newer version; if one is published, reload once to show it.
+ if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+   let last=Date.now();
+   const check=()=>{if(document.visibilityState==='visible'&&Date.now()-last>20000){last=Date.now();reg.update().catch(()=>{})}};
+   document.addEventListener('visibilitychange',check);addEventListener('focus',check);
+   addEventListener('pageshow',e=>{if(e.persisted){last=Date.now();reg.update().catch(()=>{})}});
+  }).catch(()=>{});
+ }
 }catch(_){}
 renderPlan();render();
 }
