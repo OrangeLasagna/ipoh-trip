@@ -1,12 +1,12 @@
 {
  "name": "CPG Ipoh Travel Kit",
  "short_name": "CPG Ipoh Travel Kit",
- "description": "Our Ipoh weekend: food map, plans, cars and weather.",
+ "description": "Our Ipoh weekend: plan, maps, rides, rooms and weather.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#3b2416",
- "theme_color": "#3b2416",
+ "background_color": "#F3F5EF",
+ "theme_color": "#FBE6D2",
  "orientation": "portrait",
  "icons": [
   {
