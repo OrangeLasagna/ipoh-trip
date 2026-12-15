@@ -4,13 +4,6 @@
       "bounce-easing"
     ],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "overused-font",
-        "value": "inter",
-        "createdAt": "2026-12-15T13:05:21.279Z",
-        "reason": "approved at checkpoint 4 (Option C, 14 Dec)"
-      }
-    ]
+    "ignoreValues": []
   }
 }
