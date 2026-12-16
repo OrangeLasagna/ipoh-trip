@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IPOH opening · 3D vs real photos</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F1F1EE;--ink:#121212;--red:#C2321F;--yellow:#FFC72C;--green:#0E7A4F}
+*{box-sizing:border-box}
+body{margin:0;background:#E2E3DE;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+.app{max-width:430px;margin:0 auto;background:var(--paper);min-height:100vh;padding-bottom:40px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0;position:relative;z-index:3}
+.sticker{background:var(--red);color:#fff;padding:5px 10px;border-radius:4px;transform:rotate(-4deg);font:800 18px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.when{font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.hero{position:relative;height:420px;margin-top:-58px;overflow:hidden}
+.lens{position:absolute;inset:0;clip-path:inset(0 0 0 0 round 0)}
+canvas{display:block;width:100%;height:100%}
+#ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:none;transform-origin:50% 40%}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.18) 0%,rgba(20,14,10,0) 35%,rgba(20,14,10,0) 55%,rgba(20,14,10,.55) 100%);opacity:0;display:none}
+body.photo canvas{display:none}body.photo #ph,body.photo .scrim{display:block}
+body.photo .paint{color:#fff;transform:none!important;font-size:92px;left:16px;right:auto;text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.mode{display:flex;gap:0;margin:16px 16px 0;box-shadow:inset 0 0 0 2px var(--ink);border-radius:8px;overflow:hidden}
+.mode button{flex:1;min-height:44px;border:0;background:transparent;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 16px 0}
+.cards figure{margin:0;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
+.cards img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cards figcaption{padding:6px 8px;font:800 15px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.credit{margin:10px 16px 0;font-size:13px;color:#4A4A45}.credit a{color:inherit}
+.word{position:absolute;left:0;right:0;top:86px;height:84px;display:flex;align-items:center;justify-content:center;gap:6px;font:900 88px/.8 Archivo,sans-serif;font-variation-settings:'wdth' 125;letter-spacing:-.02em;z-index:2;pointer-events:none}
+.word .gap{display:inline-block;width:112px;height:66px}
+.word .L{transition:none}
+.mark{position:absolute;left:0;right:0;top:70px;text-align:center;font:900 60px/.8 Archivo,sans-serif;font-variation-settings:'wdth' 125;color:#fff;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(80,30,10,.35);opacity:0;z-index:2;pointer-events:none}
+.paint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:800 104px/.85 'Barlow Condensed',sans-serif;color:var(--yellow);transform-origin:50% 100%;transform:perspective(260px) rotateX(52deg);opacity:0;z-index:2;pointer-events:none;text-shadow:0 0 1px rgba(0,0,0,.3)}
+.route{display:flex;align-items:center;gap:8px;margin:12px 16px 0;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.route .ln{position:relative;flex:1;height:26px}.route .ln::before{content:"";position:absolute;left:0;right:0;top:12px;border-top:2px dashed var(--ink)}
+.route svg{position:absolute;top:0;left:0}
+.next{position:relative;margin:22px 16px 0;background:var(--green);color:#fff;border-radius:10px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px #fff;padding:24px 18px 14px}
+.next .lab{position:absolute;top:-12px;left:16px;background:var(--yellow);color:var(--ink);padding:3px 10px;border-radius:4px;font:800 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.next h2{margin:0;font:800 38px/.95 'Barlow Condensed',sans-serif}.next p{margin:6px 0 0;font-size:15px}
+.ctl{display:flex;gap:10px;margin:22px 16px 0;flex-wrap:wrap}
+.ctl button,.ctl a{min-height:44px;padding:0 16px;border:0;border-radius:6px;font:800 17px 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);cursor:pointer}
+.ctl button{background:var(--yellow)}.ctl a{box-shadow:inset 0 0 0 2px var(--ink)}
+.note{margin:14px 16px 0;font-size:14px;color:#4A4A45}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><span class="sticker">CPG ROAD TRIP ’26</span><span class="when">19–20 DEC · 11 OF US</span></div>
+ <div class="hero" id="hero" role="img" aria-label="Opening: the O in IPOH opens onto Ipoh's limestone hills at sunrise, then the camera flies through it down the road, with 4 days to go painted on the asphalt">
+  <div class="lens" id="lens"><canvas id="gl"></canvas><img id="ph" alt="" src="https://images.unsplash.com/photo-1563700003113-2eade999b346?w=1100&amp;h=900&amp;fit=crop&amp;crop=top&amp;q=75&amp;fm=jpg"><div class="scrim" id="scrim"></div></div>
+  <div class="word" id="word" aria-hidden="true"><span class="L">I</span><span class="L">P</span><span class="gap" id="gap"></span><span class="L">H</span></div>
+  <div class="mark" id="mark" aria-hidden="true">IPOH</div>
+  <div class="paint" id="paint" aria-hidden="true">4 DAYS</div>
+ </div>
+ <div class="route" aria-hidden="true"><span>RAWANG</span><span class="ln"><svg id="car" width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="9" width="22" height="9" rx="3" fill="#C2321F"/><path d="M6 9 L9 4 L17 4 L20 9Z" fill="#C2321F"/><circle cx="7" cy="19" r="3" fill="#121212"/><circle cx="19" cy="19" r="3" fill="#121212"/></svg></span><span>IPOH</span></div>
+ <div class="next"><span class="lab">NEXT UP · SAT 8:30AM</span><h2>Leave Rawang</h2><p>Both cars, about 2 hours plus traffic. Then Kin Loong Valley at 11:15am.</p></div>
+ <div class="mode" role="group" aria-label="Opening style"><button type="button" id="m3d" aria-pressed="true">3D scene</button><button type="button" id="mph" aria-pressed="false">Real photos</button></div>
+ <div class="cards" id="cards" hidden>
+  <figure><img alt="Tasik Cermin, the mirror lake between limestone cliffs" src="https://images.unsplash.com/photo-1596234553313-1f49f496571b?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Tasik Cermin</figcaption></figure>
+  <figure><img alt="The Concubine Lane signboard in Old Town" src="https://images.unsplash.com/photo-1774805248712-99fdc6524810?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Concubine Lane</figcaption></figure>
+  <figure><img alt="Colourful Old Town shophouses" src="https://images.unsplash.com/photo-1553858277-9c48d7295f76?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Old Town</figcaption></figure>
+ </div>
+ <p class="credit" id="credit" hidden>Photos on <a href="https://unsplash.com/?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Unsplash</a>: Ipoh at dawn by <a href="https://unsplash.com/@alfredsd?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Alfred</a>, Tasik Cermin by <a href="https://unsplash.com/@harithirfan?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Irfan Wahid</a>, Concubine Lane by <a href="https://unsplash.com/@puteraiskndr?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Putera Iskandar A Khalid</a>, Old Town by <a href="https://unsplash.com/@luke_ow?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Luke Ow</a>.</p>
+ <div class="ctl"><button id="replay" type="button">Replay opening</button><a href="https://orangelasagna.github.io/ipoh-trip/" target="_blank" rel="noopener">Compare: live app ↗</a></div>
+ <p class="note">Opening test for the A+C look. 3D scene: hills, mist, sunlight and road drawn live by the phone. Real photos: Unsplash shots of Ipoh, the photo framed in the O and then filling the header. The hills, mist, sunlight and road are drawn live by the phone's graphics chip. It plays once (about 6 seconds), then holds a still frame to save battery. With reduced motion turned on, you get the still frame only.</p>
+</div>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ph=document.getElementById('ph'),scrim=document.getElementById('scrim'),cards=document.getElementById('cards'),credit=document.getElementById('credit');let PHOTO=/mode=photo/.test(location.search);
+const cv=document.getElementById('gl'),hero=document.getElementById('hero'),lens=document.getElementById('lens'),word=document.getElementById('word'),gap=document.getElementById('gap'),mark=document.getElementById('mark'),paint=document.getElementById('paint'),car=document.getElementById('car');
+const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const FS=`precision highp float;
+uniform vec2 R;uniform float T;uniform float F;uniform float HZ;uniform float SUN;
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p*=2.03;a*=.5;}return v;}
+/* limestone karst: steep towers with rounded tops, plus a ragged edge */
+float karst(float x,float seed,float sp){
+ float h=0.;float c0=floor(x/sp);
+ for(int k=-2;k<=2;k++){float c=c0+float(k);
+  float ctr=(c+.5+(h1(c+seed)-.5)*.55)*sp;float w=sp*(.26+.30*h1(c*1.7+seed));float a=sp*(.35+.75*h1(c*3.1+seed));
+  float d=abs(x-ctr)/w;float pr=a*(1.-pow(clamp(d,0.,1.),2.6))+a*.28*exp(-d*d*.6);h=max(h,pr);}
+ return h+sp*.05*(n1(x*60./sp)-.5);
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 p=vec2((uv.x-.5)*a,uv.y);
+ float hz=HZ;
+ /* sky: dawn, warm near the sun, paler up high */
+ vec2 sp=vec2(.24*a,hz+.08+SUN*.2);
+ float ds=length((p-sp)*vec2(1.,1.));
+ vec3 top=vec3(.96,.62,.42),low=vec3(1.,.86,.72);
+ vec3 col=mix(low,top,smoothstep(hz,1.05,p.y));
+ col=mix(col,vec3(1.,.93,.8),exp(-ds*5.)*.7);
+ col+=vec3(1.,.55,.3)*exp(-ds*14.)*.5;
+ col=mix(col,vec3(1.,.42,.22),smoothstep(.052,.046,ds));
+ /* drifting cloud bands */
+ float cl=fbm(vec2(p.x*2.2+T*.02,p.y*7.))*smoothstep(hz+.08,hz+.4,p.y);
+ col=mix(col,vec3(1.,.9,.82),cl*.25);
+ /* hill layers far -> near; forward motion F zooms near layers more */
+ vec3 haze=vec3(.98,.84,.72);
+ for(int i=0;i<5;i++){float fi=float(i);
+  float s=1.+F*(.06+fi*.11);
+  float x=p.x/s+fi*1.37;float y=(p.y-hz)/s;
+  float spc=.09+fi*.035;
+  float hh=karst(x,fi*11.3+2.,spc)*(.36+fi*.11);
+  if(y<hh&&p.y>hz-.002){
+   float depth=1.-fi/4.;
+   vec3 rock=mix(vec3(.12,.30,.24),vec3(.20,.38,.30),fbm(vec2(x*28.,y*40.)));
+   rock*=.75+.5*fbm(vec2(x*9.,y*14.)+fi);
+   /* sunlit side and rim */
+   float rim=smoothstep(hh-.012*s,hh,y)*.5;
+   float side=clamp((sp.x-p.x)*-.6+.5,0.,1.);
+   rock+=vec3(.55,.35,.2)*rim*(1.-depth*.5);
+   rock=mix(rock,rock*1.25+vec3(.06,.04,0.),side*.3);
+   col=mix(rock,haze,clamp(pow(depth,.8)*.86,0.,.92));
+  }
+  /* mist band at the foot of each layer */
+  float mb=exp(-pow((p.y-hz-.015-.012*fi)/(.03+.01*fi),2.))*(.35+.35*n1(p.x*3.+T*.05+fi*7.));
+  col=mix(col,vec3(1.,.95,.9),mb*(.42-fi*.06));
+ }
+ /* ground + road below the horizon */
+ if(p.y<hz){
+  float dy=hz-p.y;float K=1.28;float zz=.09/dy;
+  vec3 g=mix(vec3(.30,.40,.28),vec3(.22,.30,.20),fbm(vec2(p.x/dy*.6,zz*2.)));
+  g=mix(g,haze,exp(-dy*34.)*.85);
+  float ex=K*dy;float ax=abs(p.x);
+  vec3 asp=vec3(.165,.172,.192)+.03*n2(vec2(p.x/dy*8.,zz*20.));
+  asp=mix(asp,haze*.8,exp(-dy*30.)*.6);
+  col=g;
+  if(ax<ex){col=asp;
+   float lw=.018*dy*K;
+   if(abs(ax-ex*.93)<lw)col=mix(vec3(.95),haze,exp(-dy*14.));
+   float run=zz+T*1.2+F*9.;
+   if(ax<lw*.9&&fract(run*.9)<.48)col=mix(vec3(1.,.78,.17),haze,exp(-dy*16.));
+  }
+ }
+ /* grain + gentle vignette */
+ col+=(h2(gl_FragCoord.xy+T)-.5)*.035;
+ col*=1.-.18*pow(length(uv-vec2(.5,.55)),2.);
+ gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+if(!gl){hero.style.background='#2A2C31'}
+let pr,b,L,U,uR,uT,uF,uH,uS;if(gl){pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+L=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(L);gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);
+U=n=>gl.getUniformLocation(pr,n);uR=U('R');uT=U('T');uF=U('F');uH=U('HZ');uS=U('SUN');}
+function size(){if(!gl)return;const d=Math.min(devicePixelRatio||1,2),w=hero.clientWidth,h=hero.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);gl.viewport(0,0,cv.width,cv.height)}
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3), io=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function draw(t,f,hz,sun){if(!gl)return;gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uF,f);gl.uniform1f(uH,hz);gl.uniform1f(uS,sun);gl.drawArrays(gl.TRIANGLES,0,3)}
+/* the lens: starts as the O of IPOH (a slit, then a pill), then grows to fill the header */
+function pill(){const h=hero.getBoundingClientRect(),g=gap.getBoundingClientRect();return{t:g.top-h.top,l:g.left-h.left,r:h.right-g.right,b:h.bottom-g.bottom,w:g.width,cx:g.left-h.left+g.width/2}}
+function clip(k,open){const P=pill(),H=hero.clientHeight,W=hero.clientWidth;
+ const w=10+(P.w-10)*open,l=P.cx-w/2,r=W-P.cx-w/2;
+ const t=P.t*(1-k),bb=P.b*(1-k),ll=l*(1-k),rr=r*(1-k),rad=(1-k)*999;
+ lens.style.clipPath=`inset(${t}px ${rr}px ${bb}px ${ll}px round ${rad}px)`}
+let start=0,raf=0,TOTAL=6.2;
+function frame(now){const t=(now-start)/1000;
+ const open=ease((t-.15)/1.1);           /* slit -> pill */
+ const k=io((t-1.5)/1.15);               /* pill -> full header (fly through the O) */
+ const f=ease((t-1.4)/3.4);              /* forward drive */
+ const hz=.66-.16*io((t-1.3)/1.4);       /* camera tilts down to the road */
+ const sun=ease((t-.2)/3.5);
+ clip(k,open);
+ word.style.opacity=String(1-ease((t-1.55)/.5));
+ [...word.querySelectorAll('.L')].forEach((e,i)=>{const dir=i<2?-1:1;e.style.transform=`translateX(${dir*k*60}px) scale(${1+k*.25})`});
+ mark.style.opacity=String(ease((t-2.9)/.7));mark.style.transform=`translateY(${(1-ease((t-2.9)/.7))*14}px)`;
+ const pp=ease((t-3.1)/.8);paint.style.opacity=String(pp);paint.style.transform=`perspective(260px) rotateX(52deg) translateY(${(1-pp)*-80}px) scale(${.3+.7*pp})`;
+ const cr=io((t-2.4)/2.2),ln=car.parentNode.clientWidth-26;car.style.transform=`translateX(${cr*ln}px)`;
+ if(PHOTO){const z=ease(t/5);ph.style.transform=`scale(${1.35-.33*z}) translateY(${(1-z)*14}px)`;scrim.style.opacity=String(ease((t-2.4)/.8))}else draw(t,f,hz,sun);
+ if(t<TOTAL&&!document.hidden)raf=requestAnimationFrame(frame);else finish();
+}
+function finish(){cancelAnimationFrame(raf);clip(1,1);word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='perspective(260px) rotateX(52deg)';car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;if(PHOTO){ph.style.transform='scale(1.02)';scrim.style.opacity='1'}else draw(TOTAL,1,.5,1)}
+function play(){size();cancelAnimationFrame(raf);if(RM){finish();return}start=performance.now();raf=requestAnimationFrame(frame)}
+document.getElementById('replay').addEventListener('click',play);
+function setMode(p){PHOTO=p;document.body.classList.toggle('photo',p);document.getElementById('m3d').setAttribute('aria-pressed',String(!p));document.getElementById('mph').setAttribute('aria-pressed',String(p));cards.hidden=credit.hidden=!p;play()}
+document.getElementById('m3d').addEventListener('click',()=>setMode(false));document.getElementById('mph').addEventListener('click',()=>setMode(true));
+document.body.classList.toggle('photo',PHOTO);cards.hidden=credit.hidden=!PHOTO;if(PHOTO){document.getElementById('m3d').setAttribute('aria-pressed','false');document.getElementById('mph').setAttribute('aria-pressed','true')}
+addEventListener('resize',()=>{size();finish()});
+document.fonts&&document.fonts.ready.then(play)||play();
+window.__ipoh={frame:t=>{start=performance.now()-t*1000;frame(performance.now())},finish};
+})();
+</script>
+</body>
+</html>
