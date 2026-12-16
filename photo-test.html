@@ -63,14 +63,13 @@ body.photo .paint{color:#fff;transform:none!important;font-size:92px;left:16px;r
   <figure><img alt="The Concubine Lane signboard in Old Town" src="https://images.unsplash.com/photo-1774805248712-99fdc6524810?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Concubine Lane</figcaption></figure>
   <figure><img alt="Colourful Old Town shophouses" src="https://images.unsplash.com/photo-1553858277-9c48d7295f76?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Old Town</figcaption></figure>
  </div>
- <p class="credit" id="credit" hidden>Photos on <a href="https://unsplash.com/?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Unsplash</a>: Ipoh at dawn by <a href="https://unsplash.com/@alfredsd?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Alfred</a>, Tasik Cermin by <a href="https://unsplash.com/@harithirfan?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Irfan Wahid</a>, Concubine Lane by <a href="https://unsplash.com/@puteraiskndr?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Putera Iskandar A Khalid</a>, Old Town by <a href="https://unsplash.com/@luke_ow?utm_source=cpg_ipoh_travel_kit&amp;utm_medium=referral">Luke Ow</a>.</p>
  <div class="ctl"><button id="replay" type="button">Replay opening</button><a href="https://orangelasagna.github.io/ipoh-trip/" target="_blank" rel="noopener">Compare: live app ↗</a></div>
  <p class="note">Opening test for the A+C look. 3D scene: hills, mist, sunlight and road drawn live by the phone. Real photos: Unsplash shots of Ipoh, framed in the O and then filling the header. Either plays once (about 6 seconds) and then holds still; with reduced motion turned on you get the still frame only.</p>
 </div>
 <script>
 (()=>{
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ph=document.getElementById('ph'),scrim=document.getElementById('scrim'),cards=document.getElementById('cards'),credit=document.getElementById('credit');let PHOTO=/mode=photo/.test(location.search);
+const ph=document.getElementById('ph'),scrim=document.getElementById('scrim'),cards=document.getElementById('cards');let PHOTO=/mode=photo/.test(location.search);
 const cv=document.getElementById('gl'),hero=document.getElementById('hero'),lens=document.getElementById('lens'),word=document.getElementById('word'),gap=document.getElementById('gap'),mark=document.getElementById('mark'),paint=document.getElementById('paint'),car=document.getElementById('car');
 const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});
 const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -180,9 +179,9 @@ function frame(now){const t=(now-start)/1000;
 function finish(){cancelAnimationFrame(raf);clip(1,1);word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='perspective(260px) rotateX(52deg)';car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;if(PHOTO){ph.style.transform='scale(1.02)';scrim.style.opacity='1'}else draw(TOTAL,1,.5,1)}
 function play(){size();cancelAnimationFrame(raf);if(RM){finish();return}start=performance.now();raf=requestAnimationFrame(frame)}
 document.getElementById('replay').addEventListener('click',play);
-function setMode(p){PHOTO=p;document.body.classList.toggle('photo',p);document.getElementById('m3d').setAttribute('aria-pressed',String(!p));document.getElementById('mph').setAttribute('aria-pressed',String(p));cards.hidden=credit.hidden=!p;play()}
+function setMode(p){PHOTO=p;document.body.classList.toggle('photo',p);document.getElementById('m3d').setAttribute('aria-pressed',String(!p));document.getElementById('mph').setAttribute('aria-pressed',String(p));cards.hidden=!p;play()}
 document.getElementById('m3d').addEventListener('click',()=>setMode(false));document.getElementById('mph').addEventListener('click',()=>setMode(true));
-document.body.classList.toggle('photo',PHOTO);cards.hidden=credit.hidden=!PHOTO;if(PHOTO){document.getElementById('m3d').setAttribute('aria-pressed','false');document.getElementById('mph').setAttribute('aria-pressed','true')}
+document.body.classList.toggle('photo',PHOTO);cards.hidden=!PHOTO;if(PHOTO){document.getElementById('m3d').setAttribute('aria-pressed','false');document.getElementById('mph').setAttribute('aria-pressed','true')}
 addEventListener('resize',()=>{size();finish()});
 document.fonts&&document.fonts.ready.then(play)||play();
 window.__ipoh={frame:t=>{start=performance.now()-t*1000;frame(performance.now())},finish};
