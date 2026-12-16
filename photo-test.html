@@ -19,9 +19,10 @@ canvas{display:block;width:100%;height:100%}
 #ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:none;transform-origin:50% 40%}
 .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.18) 0%,rgba(20,14,10,0) 35%,rgba(20,14,10,0) 55%,rgba(20,14,10,.55) 100%);opacity:0;display:none}
 body.photo canvas{display:none}body.photo #ph,body.photo .scrim{display:block}
+body.mix #ph{display:block}
 body.photo .paint{color:#fff;transform:none!important;font-size:92px;left:16px;right:auto;text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.35)}
 .mode{display:flex;gap:0;margin:16px 16px 0;box-shadow:inset 0 0 0 2px var(--ink);border-radius:8px;overflow:hidden}
-.mode button{flex:1;min-height:44px;border:0;background:transparent;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.mode button{flex:1;padding:0 6px;min-height:44px;border:0;background:transparent;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--ink);color:#fff}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 16px 0}
 .cards figure{margin:0;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
@@ -57,19 +58,19 @@ body.photo .paint{color:#fff;transform:none!important;font-size:92px;left:16px;r
  </div>
  <div class="route" aria-hidden="true"><span>RAWANG</span><span class="ln"><svg id="car" width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="9" width="22" height="9" rx="3" fill="#C2321F"/><path d="M6 9 L9 4 L17 4 L20 9Z" fill="#C2321F"/><circle cx="7" cy="19" r="3" fill="#121212"/><circle cx="19" cy="19" r="3" fill="#121212"/></svg></span><span>IPOH</span></div>
  <div class="next"><span class="lab">NEXT UP · SAT 8:30AM</span><h2>Leave Rawang</h2><p>Both cars, about 2 hours plus traffic. Then Kin Loong Valley at 11:15am.</p></div>
- <div class="mode" role="group" aria-label="Opening style"><button type="button" id="m3d" aria-pressed="true">3D scene</button><button type="button" id="mph" aria-pressed="false">Real photos</button></div>
+ <div class="mode" role="group" aria-label="Opening style"><button type="button" data-m="mix" aria-pressed="true">Photo → 3D</button><button type="button" data-m="3d" aria-pressed="false">3D scene</button><button type="button" data-m="photo" aria-pressed="false">Real photos</button></div>
  <div class="cards" id="cards" hidden>
   <figure><img alt="Tasik Cermin, the mirror lake between limestone cliffs" src="https://images.unsplash.com/photo-1596234553313-1f49f496571b?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Tasik Cermin</figcaption></figure>
   <figure><img alt="The Concubine Lane signboard in Old Town" src="https://images.unsplash.com/photo-1774805248712-99fdc6524810?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Concubine Lane</figcaption></figure>
   <figure><img alt="Colourful Old Town shophouses" src="https://images.unsplash.com/photo-1553858277-9c48d7295f76?w=500&amp;h=375&amp;fit=crop&amp;q=70&amp;fm=jpg"><figcaption>Old Town</figcaption></figure>
  </div>
  <div class="ctl"><button id="replay" type="button">Replay opening</button><a href="https://orangelasagna.github.io/ipoh-trip/" target="_blank" rel="noopener">Compare: live app ↗</a></div>
- <p class="note">Opening test for the A+C look. 3D scene: hills, mist, sunlight and road drawn live by the phone. Real photos: Unsplash shots of Ipoh, framed in the O and then filling the header. Either plays once (about 6 seconds) and then holds still; with reduced motion turned on you get the still frame only.</p>
+ <p class="note">Opening test for the A+C look. Photo → 3D: the real dawn photo shows in the O, then the camera flies through it onto the 3D road. 3D scene: hills, mist, sunlight and road drawn live by the phone. Real photos: Unsplash shots of Ipoh, framed in the O and then filling the header. Either plays once (about 6 seconds) and then holds still; with reduced motion turned on you get the still frame only.</p>
 </div>
 <script>
 (()=>{
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ph=document.getElementById('ph'),scrim=document.getElementById('scrim'),cards=document.getElementById('cards');let PHOTO=/mode=photo/.test(location.search);
+const ph=document.getElementById('ph'),scrim=document.getElementById('scrim'),cards=document.getElementById('cards');let MODE=(location.search.match(/mode=(photo|3d|mix)/)||[])[1]||'mix',PHOTO=MODE==='photo';
 const cv=document.getElementById('gl'),hero=document.getElementById('hero'),lens=document.getElementById('lens'),word=document.getElementById('word'),gap=document.getElementById('gap'),mark=document.getElementById('mark'),paint=document.getElementById('paint'),car=document.getElementById('car');
 const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});
 const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -173,15 +174,16 @@ function frame(now){const t=(now-start)/1000;
  mark.style.opacity=String(ease((t-2.9)/.7));mark.style.transform=`translateY(${(1-ease((t-2.9)/.7))*14}px)`;
  const pp=ease((t-3.1)/.8);paint.style.opacity=String(pp);paint.style.transform=`perspective(260px) rotateX(52deg) translateY(${(1-pp)*-80}px) scale(${.3+.7*pp})`;
  const cr=io((t-2.4)/2.2),ln=car.parentNode.clientWidth-26;car.style.transform=`translateX(${cr*ln}px)`;
- if(PHOTO){const z=ease(t/5);ph.style.transform=`scale(${1.35-.33*z}) translateY(${(1-z)*14}px)`;scrim.style.opacity=String(ease((t-2.4)/.8))}else draw(t,f,hz,sun);
+ if(PHOTO){const z=ease(t/5);ph.style.transform=`scale(${1.35-.33*z}) translateY(${(1-z)*14}px)`;scrim.style.opacity=String(ease((t-2.4)/.8))}else{draw(t,f,hz,sun);
+  if(MODE==='mix'){/* the real photo in the O, then fly through it into the 3D road */const g=io((t-1.45)/.85);ph.style.opacity=String(1-g);ph.style.transform=`scale(${1.15+.9*g})`;ph.style.filter=`blur(${(g*6).toFixed(1)}px)`}}
  if(t<TOTAL&&!document.hidden)raf=requestAnimationFrame(frame);else finish();
 }
-function finish(){cancelAnimationFrame(raf);clip(1,1);word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='perspective(260px) rotateX(52deg)';car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;if(PHOTO){ph.style.transform='scale(1.02)';scrim.style.opacity='1'}else draw(TOTAL,1,.5,1)}
+function finish(){cancelAnimationFrame(raf);clip(1,1);word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='perspective(260px) rotateX(52deg)';car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;if(PHOTO){ph.style.transform='scale(1.02)';scrim.style.opacity='1'}else{draw(TOTAL,1,.5,1);ph.style.opacity='0'}}
 function play(){size();cancelAnimationFrame(raf);if(RM){finish();return}start=performance.now();raf=requestAnimationFrame(frame)}
 document.getElementById('replay').addEventListener('click',play);
-function setMode(p){PHOTO=p;document.body.classList.toggle('photo',p);document.getElementById('m3d').setAttribute('aria-pressed',String(!p));document.getElementById('mph').setAttribute('aria-pressed',String(p));cards.hidden=!p;play()}
-document.getElementById('m3d').addEventListener('click',()=>setMode(false));document.getElementById('mph').addEventListener('click',()=>setMode(true));
-document.body.classList.toggle('photo',PHOTO);cards.hidden=!PHOTO;if(PHOTO){document.getElementById('m3d').setAttribute('aria-pressed','false');document.getElementById('mph').setAttribute('aria-pressed','true')}
+const MB=[...document.querySelectorAll('.mode button')];
+function applyMode(){PHOTO=MODE==='photo';document.body.classList.toggle('photo',PHOTO);document.body.classList.toggle('mix',MODE==='mix');MB.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===MODE)));cards.hidden=MODE==='3d';ph.style.opacity='';ph.style.filter='';ph.style.transform=''}
+MB.forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.m;applyMode();play()}));applyMode();
 addEventListener('resize',()=>{size();finish()});
 document.fonts&&document.fonts.ready.then(play)||play();
 window.__ipoh={frame:t=>{start=performance.now()-t*1000;frame(performance.now())},finish};
