@@ -66,10 +66,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .paint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:800 104px/.85 'Barlow Condensed',sans-serif;color:var(--yellow);transform-origin:50% 100%;transform:perspective(260px) rotateX(52deg);white-space:nowrap;z-index:2;pointer-events:none}
 .stage.photo .paint{color:#fff;transform:none;font-size:92px;left:16px;right:auto;text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.35)}
 .stage.photo .lens::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.18),rgba(20,14,10,0) 35%,rgba(20,14,10,0) 55%,rgba(20,14,10,.55))}
-.route{display:flex;align-items:center;gap:8px;margin-top:12px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.route{display:flex;align-items:center;gap:8px;margin-top:18px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
 .route .ln{position:relative;flex:1;height:26px}
 .route .ln::before{content:"";position:absolute;left:0;right:0;top:12px;border-top:2px dashed var(--ink)}
-.route .car{position:absolute;top:0;left:0}
+.route .ln{height:28px}.route .ln::before{top:13px}
+.route .car{position:absolute;top:-10px;left:0;width:84px;height:31px;will-change:transform;overflow:visible}
+.route .car .whl{transform-box:view-box}
+.route .car.go .whl{animation:spin .34s linear infinite}
+.route .car.go .cbody{animation:bob .24s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{to{transform:translateY(-.5px)}}
+@media (prefers-reduced-motion:reduce){.route .car .whl,.route .car .cbody{animation:none!important}}
 #title{font:800 44px/.92 'Barlow Condensed',sans-serif;letter-spacing:.01em;text-transform:uppercase}
 .hero:not(.compact) #title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero.compact{padding-bottom:6px}
@@ -303,7 +309,7 @@ svg text{font-family:Barlow,sans-serif}
   <div class="mark" id="mark" aria-hidden="true">IPOH</div>
   <div id="stamp" aria-live="polite"><span class="paint" id="stampBig" aria-hidden="true">4 DAYS</span><span class="sr" id="stampSmall">4 days to go</span></div>
  </div>
- <div class="route" aria-hidden="true"><span>RAWANG</span><span class="ln"><svg class="car" width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="9" width="22" height="9" rx="3" fill="#C2321F"/><path d="M6 9 L9 4 L17 4 L20 9Z" fill="#C2321F"/><circle cx="7" cy="19" r="3" fill="#121212"/><circle cx="19" cy="19" r="3" fill="#121212"/></svg></span><span>IPOH</span></div>
+ <div class="route" aria-hidden="true"><span>RAWANG</span><span class="ln"><svg class="car" width="84" height="31" viewBox="0 0 122 45" aria-hidden="true"><defs><linearGradient id="carB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F45A4D"/><stop offset=".35" stop-color="#DE3328"/><stop offset=".7" stop-color="#C02219"/><stop offset="1" stop-color="#7E130E"/></linearGradient><linearGradient id="carG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A525C"/><stop offset=".5" stop-color="#22272D"/><stop offset="1" stop-color="#15181C"/></linearGradient><radialGradient id="carR" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".7" stop-color="#C9CDD3"/><stop offset="1" stop-color="#9097A0"/></radialGradient><radialGradient id="carS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="61" cy="42" rx="60" ry="3.6" fill="url(#carS)"/><g class="cbody"><path d="M6 33C5 28 6 24.4 9.2 22.8L20.5 20.6C30.5 13.4 42.5 10.2 60 10.1C72.5 10.1 80.5 14 88.5 21L104.5 23.4C112.4 24.6 116.6 27.2 117 31.2L116.4 34.8C115.6 36.2 113.6 36.8 110.6 36.8H104.3A10.6 10.6 0 0 0 83 36.8H39.3A10.6 10.6 0 0 0 18 36.8H9.6C7.4 36.8 6.2 35.4 6 33Z" fill="url(#carB)" stroke="#6E100C" stroke-width=".5"/><path d="M26.6 20.9C33.8 15.1 44.2 12.7 59.4 12.5C69.6 12.5 76.6 15.1 83.4 21.1Z" fill="url(#carG)"/><path d="M58.6 12.6 57.6 21.1" stroke="#D02A20" stroke-width="1.6"/><path d="M26.6 20.9H83.4" stroke="#8E1812" stroke-width=".6"/><path d="M12 23.6C30 21.6 70 21.4 104 24.2" stroke="#FFB3AA" stroke-width=".7" fill="none" opacity=".55"/><path d="M41.2 22.2 40.6 33.8M77.4 22.4 78.2 31.6" stroke="#9E1B14" stroke-width=".5" opacity=".8"/><path d="M47 25.4H52M65 25.4H70" stroke="#8E1812" stroke-width=".9" stroke-linecap="round"/><path d="M82.6 20.4C84.6 19.4 86.8 19.6 87.4 21.2L84.2 22Z" fill="#B01F17"/><path d="M106.5 25.6C110 25.9 113.4 26.8 115.6 28.4" stroke="#1A1D21" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M7.4 24.2 11.6 23.4" stroke="#5E0A06" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 36.8H39.8M82.5 36.8H104.8" stroke="#2A2E33" stroke-width="1.2"/><path d="M40 35.6H82.8" stroke="#2A2E33" stroke-width="2.4"/></g><path d="M18 36.8A10.6 10.6 0 0 1 39.2 36.8ZM83 36.8A10.6 10.6 0 0 1 104.2 36.8Z" fill="#24272C"/><g class="whl" style="transform-origin:28.6px 36px"><circle cx="28.6" cy="36" r="8.4" fill="#1C1F23"/><circle cx="28.6" cy="36" r="5.9" fill="url(#carR)"/><path d="M28.6 30.4V41.6M23 36H34.2M24.6 32 32.6 40M24.6 40 32.6 32" stroke="#8C939C" stroke-width=".8"/><circle cx="28.6" cy="36" r="1.4" fill="#5B626B"/></g><g class="whl" style="transform-origin:93.6px 36px"><circle cx="93.6" cy="36" r="8.4" fill="#1C1F23"/><circle cx="93.6" cy="36" r="5.9" fill="url(#carR)"/><path d="M93.6 30.4V41.6M88 36H99.2M89.6 32 97.6 40M89.6 40 97.6 32" stroke="#8C939C" stroke-width=".8"/><circle cx="93.6" cy="36" r="1.4" fill="#5B626B"/></g></svg></span><span>IPOH</span></div>
  <h1 id="title">Ipoh, here we come</h1>
 </header>
 
@@ -336,7 +342,7 @@ svg text{font-family:Barlow,sans-serif}
 
  <div id="days"></div>
  <p class="note">Wait times are estimates for a busy weekend: it’s the school holidays, and Saturday is the last night of the Ipoh Festival in Old Town.</p>
- <p class="ver" id="ver">Last updated Wed 16 Dec, 5:25pm</p>
+ <p class="ver" id="ver">Last updated Wed 16 Dec, 5:18pm</p>
 </section>
 
 <!-- ============ MAP ============ -->
@@ -883,13 +889,13 @@ const HERO=(()=>{
   const m=ease((t-2.9)/.7);mark.style.opacity=String(m);mark.style.transform=`translateY(${(1-m)*14}px)`;
   const pp=ease((t-3.1)/.8);paint.style.opacity=String(pp);
   paint.style.transform=PHOTO_ONLY?`translateY(${(1-pp)*20}px)`:`perspective(260px) rotateX(52deg) translateY(${(1-pp)*-80}px) scale(${.3+.7*pp})`;
-  const cr=io((t-2.4)/2.2);if(car)car.style.transform=`translateX(${cr*(car.parentNode.clientWidth-26)}px)`;
+  const cr=io((t-2.4)/2.2);if(car){car.style.transform=`translate3d(${(cr*(car.parentNode.clientWidth-84)).toFixed(2)}px,0,0)`;car.classList.toggle('go',cr>.02&&cr<.985)}
   if(PHOTO_ONLY){const z=ease(t/5);ph.style.transform=`scale(${1.35-.33*z}) translateY(${(1-z)*14}px)`}
   else{draw(t,f,hz,sun);if(photoOK){const g=io((t-1.45)/.85);ph.style.opacity=String(1-g);ph.style.transform=`translateY(${(-118*(1-g)).toFixed(1)}px) scale(${1.15+.9*g})`;ph.style.filter=g>0?`blur(${(g*6).toFixed(1)}px)`:''}}
   if(t<TOTAL&&!document.hidden)raf=requestAnimationFrame(frame);else finish()}
  function finish(){cancelAnimationFrame(raf);playing=false;if(!stage.clientWidth)return;size();clip(1,1);
   word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='';
-  if(car)car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;
+  if(car){car.classList.remove('go');car.style.transform=`translate3d(${car.parentNode.clientWidth-84}px,0,0)`}
   if(PHOTO_ONLY)ph.style.transform='scale(1.02)';else{draw(TOTAL,1,.5,1);if(ph){ph.style.opacity='0'}}}
  function play(sp){if(!stage.clientWidth)return;size();cancelAnimationFrame(raf);if(!MOTION){finish();return}speed=sp||1;playing=true;start=performance.now();raf=requestAnimationFrame(frame)}
  addEventListener('resize',()=>{if(!playing)finish()});
