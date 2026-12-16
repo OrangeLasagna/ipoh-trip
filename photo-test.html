@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:100%}
 #ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:none;transform-origin:50% 40%}
 .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.18) 0%,rgba(20,14,10,0) 35%,rgba(20,14,10,0) 55%,rgba(20,14,10,.55) 100%);opacity:0;display:none}
 body.photo canvas{display:none}body.photo #ph,body.photo .scrim{display:block}
-body.mix #ph{display:block}
+body.mix #ph{display:block;transform-origin:50% 20%}
 body.photo .paint{color:#fff;transform:none!important;font-size:92px;left:16px;right:auto;text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.35)}
 .mode{display:flex;gap:0;margin:16px 16px 0;box-shadow:inset 0 0 0 2px var(--ink);border-radius:8px;overflow:hidden}
 .mode button{flex:1;padding:0 6px;min-height:44px;border:0;background:transparent;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
@@ -175,7 +175,7 @@ function frame(now){const t=(now-start)/1000;
  const pp=ease((t-3.1)/.8);paint.style.opacity=String(pp);paint.style.transform=`perspective(260px) rotateX(52deg) translateY(${(1-pp)*-80}px) scale(${.3+.7*pp})`;
  const cr=io((t-2.4)/2.2),ln=car.parentNode.clientWidth-26;car.style.transform=`translateX(${cr*ln}px)`;
  if(PHOTO){const z=ease(t/5);ph.style.transform=`scale(${1.35-.33*z}) translateY(${(1-z)*14}px)`;scrim.style.opacity=String(ease((t-2.4)/.8))}else{draw(t,f,hz,sun);
-  if(MODE==='mix'){/* the real photo in the O, then fly through it into the 3D road */const g=io((t-1.45)/.85);ph.style.opacity=String(1-g);ph.style.transform=`scale(${1.15+.9*g})`;ph.style.filter=`blur(${(g*6).toFixed(1)}px)`}}
+  if(MODE==='mix'){/* the real photo in the O, then fly through it into the 3D road */const g=io((t-1.45)/.85);ph.style.opacity=String(1-g);ph.style.transform=`translateY(${(-118*(1-g)).toFixed(1)}px) scale(${1.15+.9*g})`;ph.style.filter=`blur(${(g*6).toFixed(1)}px)`}}
  if(t<TOTAL&&!document.hidden)raf=requestAnimationFrame(frame);else finish();
 }
 function finish(){cancelAnimationFrame(raf);clip(1,1);word.style.opacity='0';mark.style.opacity='1';mark.style.transform='none';paint.style.opacity='1';paint.style.transform='perspective(260px) rotateX(52deg)';car.style.transform=`translateX(${car.parentNode.clientWidth-26}px)`;if(PHOTO){ph.style.transform='scale(1.02)';scrim.style.opacity='1'}else{draw(TOTAL,1,.5,1);ph.style.opacity='0'}}
